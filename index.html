@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zakat Calc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E2A2A;
+    --panel: #123333;
+    --panel-2: #163B3B;
+    --border: #24504E;
+    --border-soft: #1B4240;
+    --gold: #C9A227;
+    --gold-light: #E4C767;
+    --emerald: #3FA679;
+    --emerald-light: #6FC49B;
+    --ivory: #F3EFE3;
+    --muted: #92ABA7;
+    --muted-2: #6C8985;
+    --danger: #C97A6B;
+    --font-display: 'Amiri', serif;
+    --font-body: 'Work Sans', sans-serif;
+  }
+  html[dir="rtl"]{
+    --font-display: 'Noto Naskh Arabic', serif;
+    --font-body: 'Noto Sans Arabic', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ivory);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:48px 24px 80px;}
+  .topbar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:24px;
+  }
+  .lang-toggle{
+    display:flex;
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .lang-btn{
+    padding:8px 16px;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .lang-btn.active{
+    background:rgba(201,162,39,0.14);
+    color:var(--gold-light);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-light);
+    margin:0 0 10px;
+  }
+  html[dir="rtl"] .eyebrow{letter-spacing:0;font-family:var(--font-body);}
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:40px;
+    margin:0 0 8px;
+    color:var(--ivory);
+    letter-spacing:0.01em;
+  }
+  html[dir="rtl"] h1{letter-spacing:0;}
+  .sub{
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.7;
+    margin:0 0 36px;
+    max-width:560px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-radius:14px;
+    padding:24px 24px 8px;
+    margin-bottom:20px;
+  }
+  .card-title{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:700;
+    color:var(--gold-light);
+    margin:0 0 4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .card-title .n{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted-2);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:2px 6px;
+  }
+  .card-desc{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 18px;
+    line-height:1.6;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:12px 0;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .row:last-of-type{border-bottom:none;}
+  .row label{
+    font-size:14.5px;
+    color:var(--ivory);
+    flex:1;
+  }
+  .row .hint{
+    display:block;
+    font-size:12px;
+    color:var(--muted-2);
+    margin-top:2px;
+  }
+  .inputgroup{
+    display:flex;
+    align-items:center;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    min-width:170px;
+  }
+  .inputgroup .prefix{
+    padding:0 10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--muted);
+    border-inline-end:1px solid var(--border);
+  }
+  .inputgroup input{
+    border:none;
+    background:transparent;
+    color:var(--ivory);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    padding:10px 12px;
+    width:100%;
+    text-align:right;
+    direction:ltr;
+    outline:none;
+  }
+  .inputgroup input::placeholder{color:var(--muted-2);}
+  .toggle-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .toggle-btn{
+    flex:1;
+    text-align:center;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--muted);
+    font-family:var(--font-body);
+    font-size:13.5px;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .toggle-btn.active{
+    background:rgba(201,162,39,0.14);
+    border-color:var(--gold);
+    color:var(--gold-light);
+  }
+  .price-row{
+    display:flex;
+    gap:12px;
+    margin-bottom:8px;
+  }
+  .price-field{flex:1;}
+  .price-field .plabel{
+    font-size:12px;
+    color:var(--muted-2);
+    margin-bottom:6px;
+    display:block;
+  }
+  .result-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:28px 24px;
+    text-align:center;
+  }
+  .result-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 10px;
+  }
+  html[dir="rtl"] .result-label{letter-spacing:0;font-family:var(--font-body);}
+  .result-amount{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:48px;
+    margin:0 0 6px;
+    color:var(--gold-light);
+    direction:ltr;
+  }
+  .result-amount.due{color:var(--emerald-light);}
+  .result-note{
+    color:var(--muted);
+    font-size:13.5px;
+    margin:0 0 24px;
+    line-height:1.6;
+  }
+  .gauge-wrap{
+    margin:0 auto 20px;
+    max-width:560px;
+  }
+  .gauge-labels{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--muted-2);
+    margin-bottom:8px;
+    direction:ltr;
+  }
+  .gauge-track{
+    position:relative;
+    height:22px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:11px;
+    overflow:visible;
+    direction:ltr;
+  }
+  .gauge-fill{
+    position:absolute;
+    top:0;left:0;bottom:0;
+    border-radius:11px;
+    background:var(--gold);
+    transition:width 0.4s ease, background 0.4s ease;
+  }
+  .gauge-fill.over{background:var(--emerald);}
+  .gauge-marker{
+    position:absolute;
+    top:-6px;
+    bottom:-6px;
+    width:2px;
+    background:var(--ivory);
+  }
+  .gauge-marker-label{
+    position:absolute;
+    top:-26px;
+    transform:translateX(-50%);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ivory);
+    white-space:nowrap;
+  }
+  .stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:24px;
+    text-align:start;
+  }
+  .stat{
+    background:var(--panel-2);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .stat .slabel{
+    font-size:12px;
+    color:var(--muted-2);
+    margin-bottom:4px;
+  }
+  .stat .sval{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:16px;
+    color:var(--ivory);
+    direction:ltr;
+    display:inline-block;
+  }
+  .footnote{
+    font-size:12px;
+    color:var(--muted-2);
+    line-height:1.7;
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--border-soft);
+  }
+  .copyright{
+    font-size:12px;
+    color:var(--muted-2);
+    text-align:center;
+    margin-top:28px;
+  }
+  @media (max-width:480px){
+    h1{font-size:32px;}
+    .result-amount{font-size:36px;}
+    .row{flex-direction:column;align-items:stretch;gap:8px;}
+    .inputgroup{min-width:0;}
+    .stat-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English</button>
+      <button class="lang-btn" id="btn-ar" onclick="setLang('ar')">العربية</button>
+    </div>
+  </div>
+
+  <p class="eyebrow" data-i18n="eyebrow">Zakat al-Mal</p>
+  <h1 data-i18n="title">Zakat calculator</h1>
+  <p class="sub" data-i18n="subtitle">Work out what you owe on savings, gold, silver, investments, and business assets — measured against this year's nisab threshold.</p>
+
+  <div class="card">
+    <p class="card-title"><span class="n">01</span> <span data-i18n="assetsTitle">Assets</span></p>
+    <p class="card-desc" data-i18n="assetsDesc">Everything you've held for a full lunar year (hawl), at today's value.</p>
+
+    <div class="row">
+      <div><label for="cash" data-i18n="cashLabel">Cash and bank balances</label><span class="hint" data-i18n="cashHint">Savings, checking, cash on hand</span></div>
+      <div class="inputgroup"><span class="prefix">$</span><input type="number" id="cash" placeholder="0" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="goldg" data-i18n="goldLabel">Gold you own</label><span class="hint" data-i18n="goldHint">In grams, jewellery included</span></div>
+      <div class="inputgroup"><input type="number" id="goldg" placeholder="0" min="0"><span class="prefix" data-i18n="gramUnit">g</span></div>
+    </div>
+    <div class="row">
+      <div><label for="silverg" data-i18n="silverLabel">Silver you own</label><span class="hint" data-i18n="silverHint">In grams</span></div>
+      <div class="inputgroup"><input type="number" id="silverg" placeholder="0" min="0"><span class="prefix" data-i18n="gramUnit">g</span></div>
+    </div>
+    <div class="row">
+      <div><label for="invest" data-i18n="investLabel">Investments and stocks</label><span class="hint" data-i18n="investHint">Current market value</span></div>
+      <div class="inputgroup"><span class="prefix">$</span><input type="number" id="invest" placeholder="0" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="business" data-i18n="businessLabel">Business inventory</label><span class="hint" data-i18n="businessHint">Trade goods held for resale</span></div>
+      <div class="inputgroup"><span class="prefix">$</span><input type="number" id="business" placeholder="0" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="receivable" data-i18n="receivableLabel">Money owed to you</label><span class="hint" data-i18n="receivableHint">Loans you expect to collect</span></div>
+      <div class="inputgroup"><span class="prefix">$</span><input type="number" id="receivable" placeholder="0" min="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title"><span class="n">02</span> <span data-i18n="liabTitle">Liabilities</span></p>
+    <p class="card-desc" data-i18n="liabDesc">Debts and bills due now or very soon — these reduce your zakatable wealth.</p>
+    <div class="row">
+      <div><label for="debts" data-i18n="debtsLabel">Short-term debts</label><span class="hint" data-i18n="debtsHint">Due within the year</span></div>
+      <div class="inputgroup"><span class="prefix">$</span><input type="number" id="debts" placeholder="0" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label for="bills" data-i18n="billsLabel">Bills and immediate expenses</label><span class="hint" data-i18n="billsHint">Rent, utilities owed now</span></div>
+      <div class="inputgroup"><span class="prefix">$</span><input type="number" id="bills" placeholder="0" min="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title"><span class="n">03</span> <span data-i18n="nisabTitle">Nisab threshold</span></p>
+    <p class="card-desc" data-i18n="nisabDesc">Zakat is due only once your net wealth reaches the nisab — the value of 87.48g of gold, or 612.36g of silver. Most scholars recommend the silver standard for cash wealth, since it sets a lower, more inclusive bar.</p>
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="btn-silver" onclick="setStandard('silver')" data-i18n="silverStandardBtn">Silver standard</button>
+      <button class="toggle-btn" id="btn-gold" onclick="setStandard('gold')" data-i18n="goldStandardBtn">Gold standard</button>
+    </div>
+    <div class="price-row">
+      <div class="price-field">
+        <span class="plabel" data-i18n="goldPriceLabel">Gold price, per gram</span>
+        <div class="inputgroup"><span class="prefix">$</span><input type="number" id="goldprice" value="132" min="0"></div>
+      </div>
+      <div class="price-field">
+        <span class="plabel" data-i18n="silverPriceLabel">Silver price, per gram</span>
+        <div class="inputgroup"><span class="prefix">$</span><input type="number" id="silverprice" value="1.90" min="0" step="0.01"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <p class="result-label" data-i18n="netWealthLabel">Net zakatable wealth</p>
+    <p class="result-amount" id="netwealth">$0</p>
+
+    <div class="gauge-wrap">
+      <div class="gauge-labels">
+        <span>$0</span>
+        <span id="gauge-max-label">—</span>
+      </div>
+      <div class="gauge-track" id="gauge-track">
+        <div class="gauge-fill" id="gauge-fill" style="width:0%"></div>
+        <div class="gauge-marker" id="gauge-marker" style="left:60%"></div>
+        <span class="gauge-marker-label" id="gauge-marker-label" style="left:60%" data-i18n="nisabMarker">Nisab</span>
+      </div>
+    </div>
+
+    <p class="result-note" id="status-note" data-i18n="statusDefault">Add your assets above to see where you stand against the nisab.</p>
+
+    <p class="result-label" data-i18n="zakatDueLabel">Zakat due, at 2.5%</p>
+    <p class="result-amount due" id="zakatdue">$0</p>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="slabel" data-i18n="nisabStatLabel">Nisab threshold</div><div class="sval" id="nisabval">—</div></div>
+      <div class="stat"><div class="slabel" data-i18n="standardStatLabel">Standard used</div><div class="sval" id="standardval">Silver (612.36g)</div></div>
+    </div>
+  </div>
+
+  <p class="footnote" data-i18n="footnote">Gold and silver prices default to approximate July 2026 spot rates — update the fields above with today's price for accuracy. This tool gives a general estimate; for zakat on business partnerships, agricultural produce, livestock, or complex holdings, consult a knowledgeable scholar.</p>
+
+  <p class="copyright" data-i18n="copyright">© 2026 Zakat Calc. All rights reserved.</p>
+
+</div>
+
+<script>
+  const translations = {
+    en: {
+      eyebrow: "Zakat al-Mal",
+      title: "Zakat calculator",
+      subtitle: "Work out what you owe on savings, gold, silver, investments, and business assets — measured against this year's nisab threshold.",
+      assetsTitle: "Assets",
+      assetsDesc: "Everything you've held for a full lunar year (hawl), at today's value.",
+      cashLabel: "Cash and bank balances",
+      cashHint: "Savings, checking, cash on hand",
+      goldLabel: "Gold you own",
+      goldHint: "In grams, jewellery included",
+      silverLabel: "Silver you own",
+      silverHint: "In grams",
+      gramUnit: "g",
+      investLabel: "Investments and stocks",
+      investHint: "Current market value",
+      businessLabel: "Business inventory",
+      businessHint: "Trade goods held for resale",
+      receivableLabel: "Money owed to you",
+      receivableHint: "Loans you expect to collect",
+      liabTitle: "Liabilities",
+      liabDesc: "Debts and bills due now or very soon — these reduce your zakatable wealth.",
+      debtsLabel: "Short-term debts",
+      debtsHint: "Due within the year",
+      billsLabel: "Bills and immediate expenses",
+      billsHint: "Rent, utilities owed now",
+      nisabTitle: "Nisab threshold",
+      nisabDesc: "Zakat is due only once your net wealth reaches the nisab — the value of 87.48g of gold, or 612.36g of silver. Most scholars recommend the silver standard for cash wealth, since it sets a lower, more inclusive bar.",
+      silverStandardBtn: "Silver standard",
+      goldStandardBtn: "Gold standard",
+      goldPriceLabel: "Gold price, per gram",
+      silverPriceLabel: "Silver price, per gram",
+      netWealthLabel: "Net zakatable wealth",
+      nisabMarker: "Nisab",
+      zakatDueLabel: "Zakat due, at 2.5%",
+      nisabStatLabel: "Nisab threshold",
+      standardStatLabel: "Standard used",
+      standardGold: "Gold (87.48g)",
+      standardSilver: "Silver (612.36g)",
+      statusDefault: "Add your assets above to see where you stand against the nisab.",
+      statusNoPrice: "Enter today's gold or silver price to set the nisab threshold.",
+      statusMeets: "Your wealth is at or above the nisab. Zakat is due at 2.5% of your net wealth.",
+      statusBelow: (amount) => `You're ${amount} below the nisab, so zakat isn't due this year.`,
+      footnote: "Gold and silver prices default to approximate July 2026 spot rates — update the fields above with today's price for accuracy. This tool gives a general estimate; for zakat on business partnerships, agricultural produce, livestock, or complex holdings, consult a knowledgeable scholar.",
+      copyright: "© 2026 Zakat Calc. All rights reserved."
+    },
+    ar: {
+      eyebrow: "زكاة المال",
+      title: "حاسبة الزكاة",
+      subtitle: "احسب ما يجب عليك في المدخرات والذهب والفضة والاستثمارات وأصول الأعمال، مقارنةً بنصاب هذا العام.",
+      assetsTitle: "الأصول",
+      assetsDesc: "كل ما امتلكته لمدة حول كامل (سنة هجرية)، بقيمته الحالية.",
+      cashLabel: "النقد والأرصدة المصرفية",
+      cashHint: "المدخرات، الحساب الجاري، النقد المتوفر",
+      goldLabel: "الذهب الذي تملكه",
+      goldHint: "بالجرام، بما في ذلك المجوهرات",
+      silverLabel: "الفضة التي تملكها",
+      silverHint: "بالجرام",
+      gramUnit: "جم",
+      investLabel: "الاستثمارات والأسهم",
+      investHint: "القيمة السوقية الحالية",
+      businessLabel: "مخزون الأعمال التجارية",
+      businessHint: "البضائع المعدة للبيع",
+      receivableLabel: "أموال مستحقة لك",
+      receivableHint: "قروض تتوقع تحصيلها",
+      liabTitle: "الالتزامات",
+      liabDesc: "الديون والفواتير المستحقة الآن أو قريبًا جدًا، وهي تُخفّض ثروتك الخاضعة للزكاة.",
+      debtsLabel: "ديون قصيرة الأجل",
+      debtsHint: "مستحقة خلال هذا العام",
+      billsLabel: "فواتير ونفقات فورية",
+      billsHint: "الإيجار والمرافق المستحقة الآن",
+      nisabTitle: "نصاب الزكاة",
+      nisabDesc: "لا تجب الزكاة إلا إذا بلغت ثروتك الصافية النصاب، وهو قيمة 87.48 جرامًا من الذهب أو 612.36 جرامًا من الفضة. يوصي معظم العلماء بنصاب الفضة للأموال النقدية لأنه يضع حدًا أدنى أشمل.",
+      silverStandardBtn: "نصاب الفضة",
+      goldStandardBtn: "نصاب الذهب",
+      goldPriceLabel: "سعر الذهب للجرام",
+      silverPriceLabel: "سعر الفضة للجرام",
+      netWealthLabel: "صافي الثروة الخاضعة للزكاة",
+      nisabMarker: "النصاب",
+      zakatDueLabel: "الزكاة المستحقة، بنسبة 2.5٪",
+      nisabStatLabel: "حد النصاب",
+      standardStatLabel: "المعيار المستخدم",
+      standardGold: "الذهب (87.48 جم)",
+      standardSilver: "الفضة (612.36 جم)",
+      statusDefault: "أضف أصولك أعلاه لترى موقفك من النصاب.",
+      statusNoPrice: "أدخل سعر الذهب أو الفضة اليوم لتحديد حد النصاب.",
+      statusMeets: "بلغت ثروتك النصاب أو تجاوزته. تجب الزكاة بنسبة 2.5٪ من صافي ثروتك.",
+      statusBelow: (amount) => `تنقصك ${amount} عن بلوغ النصاب، فلا تجب الزكاة هذا العام.`,
+      footnote: "أسعار الذهب والفضة الافتراضية تقريبية لشهر يوليو 2026، حدّث الحقول أعلاه بسعر اليوم للحصول على دقة أكبر. هذه الأداة تعطي تقديرًا عامًا؛ أما زكاة الشراكات التجارية أو المحاصيل الزراعية أو الماشية أو الحالات المعقدة فراجع فيها أهل العلم.",
+      copyright: "© 2026 زكاة كالك. جميع الحقوق محفوظة."
+    }
+  };
+
+  let lang = 'en';
+  let standard = 'silver';
+
+  function applyLang(){
+    const t = translations[lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (typeof t[key] === 'string') el.textContent = t[key];
+    });
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+    calculate();
+  }
+
+  function setLang(l){
+    lang = l;
+    applyLang();
+  }
+
+  function setStandard(s){
+    standard = s;
+    document.getElementById('btn-silver').classList.toggle('active', s==='silver');
+    document.getElementById('btn-gold').classList.toggle('active', s==='gold');
+    calculate();
+  }
+
+  function fmt(n){
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+
+  function num(id){
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function calculate(){
+    const t = translations[lang];
+    const goldPrice = num('goldprice');
+    const silverPrice = num('silverprice');
+
+    const cash = num('cash');
+    const goldVal = num('goldg') * goldPrice;
+    const silverVal = num('silverg') * silverPrice;
+    const invest = num('invest');
+    const business = num('business');
+    const receivable = num('receivable');
+
+    const debts = num('debts');
+    const bills = num('bills');
+
+    const assets = cash + goldVal + silverVal + invest + business + receivable;
+    const liabilities = debts + bills;
+    const net = Math.max(0, assets - liabilities);
+
+    const goldNisab = 87.48 * goldPrice;
+    const silverNisab = 612.36 * silverPrice;
+    const nisab = standard === 'gold' ? goldNisab : silverNisab;
+
+    document.getElementById('netwealth').textContent = fmt(net);
+    document.getElementById('nisabval').textContent = fmt(nisab);
+    document.getElementById('standardval').textContent =
+      standard === 'gold' ? t.standardGold : t.standardSilver;
+
+    const meetsNisab = net >= nisab && nisab > 0;
+    const due = meetsNisab ? net * 0.025 : 0;
+
+    document.getElementById('zakatdue').textContent = fmt(due);
+
+    const statusNote = document.getElementById('status-note');
+    if (nisab === 0){
+      statusNote.textContent = t.statusNoPrice;
+    } else if (meetsNisab){
+      statusNote.textContent = t.statusMeets;
+    } else {
+      const remaining = nisab - net;
+      statusNote.textContent = t.statusBelow(fmt(remaining));
+    }
+
+    const gaugeMax = Math.max(net, nisab) * 1.15 || 1;
+    const fillPct = Math.min(100, (net / gaugeMax) * 100);
+    const markerPct = Math.min(96, (nisab / gaugeMax) * 100);
+
+    const fillEl = document.getElementById('gauge-fill');
+    fillEl.style.width = fillPct + '%';
+    fillEl.classList.toggle('over', meetsNisab);
+
+    document.getElementById('gauge-marker').style.left = markerPct + '%';
+    document.getElementById('gauge-marker-label').style.left = markerPct + '%';
+    document.getElementById('gauge-max-label').textContent = fmt(gaugeMax);
+  }
+
+  document.querySelectorAll('input').forEach(el => {
+    el.addEventListener('input', calculate);
+  });
+
+  applyLang();
+</script>
+</body>
+</html>
